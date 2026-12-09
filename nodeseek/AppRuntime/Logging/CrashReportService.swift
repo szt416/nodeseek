@@ -6,6 +6,8 @@ import FirebaseCrashlytics
 @MainActor
 enum CrashReportService {
     static func configure() {
+        // Personal builds must not send diagnostics into the upstream author's project.
+        guard Bundle.main.object(forInfoDictionaryKey: "FirebaseCrashlyticsCollectionEnabled") as? Bool == true else { return }
         // 单测宿主不启动采集，避免把测试故障混入正式报告。
         guard NSClassFromString("XCTestCase") == nil else { return }
         if FirebaseApp.app() == nil { FirebaseApp.configure() }
