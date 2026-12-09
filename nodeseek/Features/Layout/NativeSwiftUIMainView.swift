@@ -290,33 +290,82 @@ private struct NativePostRow: View {
     let post: PostSummary
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 12) {
+                NativePostAvatarView(post: post)
+                    .frame(width: 48, height: 48)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                Text(post.authorName.isEmpty ? "NodeSeek 用户" : post.authorName)
+                    .font(.app(basePointSize: 18, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                if let node = post.nodeName, !node.isEmpty {
+                    Text(node)
+                        .font(.app(basePointSize: 17, weight: .semibold))
+                        .foregroundStyle(.primary.opacity(0.72))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+
+            HStack(alignment: .top, spacing: 8) {
                 if post.isPinned { Image(systemName: "pin.fill").foregroundStyle(.orange) }
                 if post.isLocked { Image(systemName: "lock.fill").foregroundStyle(.secondary) }
                 Text(post.title)
-                    .font(.app(basePointSize: 16, weight: .semibold))
+                    .font(.app(basePointSize: 23, weight: .bold))
                     .foregroundStyle(.primary)
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
             }
-            HStack(spacing: 7) {
-                Text(post.authorName).lineLimit(1)
-                if let node = post.nodeName, !node.isEmpty {
-                    Text("·").foregroundStyle(.tertiary)
-                    Text(node).lineLimit(1)
+
+            HStack(spacing: 16) {
+                Label("\(post.replyCount)", systemImage: "bubble.left")
+                if let activity = post.lastActivityText, !activity.isEmpty {
+                    Text(activity)
+                        .lineLimit(1)
                 }
-                Spacer(minLength: 4)
-                Label("\(post.replyCount)", systemImage: "bubble.right")
-                if let activity = post.lastActivityText, !activity.isEmpty { Text(activity).lineLimit(1) }
+                Spacer(minLength: 0)
+                Label("\(post.viewCount)", systemImage: "eye")
             }
-            .font(.app(basePointSize: 12))
+            .font(.app(basePointSize: 15))
             .foregroundStyle(.secondary)
         }
-        .padding(14)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Color(uiColor: .secondarySystemBackground).opacity(0.72), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .glassEffect(.regular, in: .rect(cornerRadius: 26))
+        .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+    }
+}
+
+private struct NativePostAvatarView: UIViewRepresentable {
+    let post: PostSummary
+
+    func makeUIView(context: Context) -> UIImageView {
+        let imageView = UIImageView()
+        imageView.contentMode = .scaleAspectFill
+        imageView.clipsToBounds = true
+        imageView.layer.cornerRadius = 14
+        imageView.backgroundColor = .secondarySystemBackground
+        return imageView
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func updateUIView(_ imageView: UIImageView, context: Context) {
+        let requestKey = "\(post.id)|\(post.avatarURL?.absoluteString ?? "")"
+        guard context.coordinator.requestKey != requestKey else { return }
+        context.coordinator.requestKey = requestKey
+        AvatarImageLoader.shared.loadAvatar(into: imageView, postID: post.id, avatarURL: post.avatarURL)
+    }
+
+    static func dismantleUIView(_ imageView: UIImageView, coordinator: Coordinator) {
+        AvatarImageLoader.shared.cancel(on: imageView)
+    }
+
+    final class Coordinator {
+        var requestKey: String?
     }
 }
 
