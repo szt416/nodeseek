@@ -6,7 +6,7 @@ This fork is based on https://github.com/tyrad/nodeseek and keeps its original l
 
 The SwiftUI migration is incremental. The new main navigation and reading surfaces are native SwiftUI. Existing network, session, parsing and account logic are reused; secondary features may still display the upstream UIKit screens. This is **not** a claim of a complete UIKit-to-SwiftUI rewrite.
 
-Liquid Glass requires iOS 26 or later. Older supported systems use material backgrounds instead. The current upstream source additionally uses iOS 27.1 APIs behind availability checks, so compilation requires Xcode 27.2 / iOS 27.2 SDK even when running on earlier iOS versions.
+This build supports **iOS 26 and later only** and uses the system-native Liquid Glass effects directly. The current upstream source additionally uses iOS 27.1 APIs behind availability checks, so compilation requires Xcode 27.2 / iOS 27.2 SDK even when running on iOS 26.
 
 ## Build on GitHub
 

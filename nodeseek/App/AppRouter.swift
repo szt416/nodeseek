@@ -5,6 +5,7 @@
 //  Created by Codex on 2026/4/27.
 //
 
+import SwiftUI
 import UIKit
 
 final class AppRouter {
@@ -37,13 +38,17 @@ final class AppRouter {
     }
 
     func makeRootViewController() -> UIViewController {
-        let root: UIViewController
+        let hostingController: UIHostingController<AnyView>
         switch layoutSettings.layout {
         case .reading:
-            root = UINavigationController(rootViewController: PostListRouter.createModule())
+            hostingController = UIHostingController(rootView: AnyView(NavigationStack { NativePostListView() }))
         case .tabs:
-            root = UINavigationController(rootViewController: MainTabBarController(layoutSettings: layoutSettings))
+            hostingController = UIHostingController(rootView: AnyView(NativeMainTabView(layoutSettings: layoutSettings)))
         }
+        hostingController.view.backgroundColor = .systemBackground
+        let navigationController = UINavigationController(rootViewController: hostingController)
+        navigationController.setNavigationBarHidden(true, animated: false)
+        let root: UIViewController = navigationController
         rootViewController = root
         PushNotificationDeepLink.attach(self)
         AccountsModule.registerRootResetHandler { [weak self] completion in
